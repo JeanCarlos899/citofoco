@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CitoFoco · Revisão citológica</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/" aria-label="CitoFoco, início"><span class="mark" aria-hidden="true"></span>Cito<span>Foco</span></a>
+    <span class="mast-label">Revisão citológica</span>
+    <span class="tag">Pesquisa · CRIC Cervix</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div><h1>Priorize o que revisar.</h1><p>Localize e inspecione regiões suspeitas em campos de Papanicolau.</p></div>
+      <div class="actions">
+        <label class="sample-label">Campo de exemplo <select id="examples" aria-label="Campo de exemplo"></select></label>
+        <label class="upload" for="file">Abrir imagem <span aria-hidden="true">↗</span></label>
+        <input id="file" type="file" accept="image/png,image/jpeg,image/webp">
+      </div>
+    </section>
+    <div class="workspace">
+      <section class="viewer panel" aria-labelledby="viewer-title">
+        <div class="panel-head"><div><h2 id="viewer-title">Campo microscópico</h2><p id="filename">Selecione um campo para analisar</p></div>
+          <button id="overlay" type="button" aria-pressed="true" disabled>Marcações visíveis</button>
+        </div>
+        <div id="stage" class="stage">
+          <div id="empty" class="empty"><strong>Abra uma imagem ou um exemplo da CRIC</strong><span>PNG, JPEG ou WebP · até 16 MB</span></div>
+          <div id="frame" class="frame" hidden><img id="image" alt="Campo microscópico"><div id="boxes" class="boxes"></div></div>
+        </div>
+        <div class="panel-foot"><span id="dimensions">Campo original</span><span id="state" role="status" aria-live="polite"></span></div>
+      </section>
+      <aside class="review panel" aria-labelledby="review-title">
+        <div class="panel-head"><div><h2 id="review-title">Fila de revisão</h2><p id="count">Aguardando análise</p></div>
+          <label class="limit">Mostrar <select id="limit"><option>5</option><option selected>10</option><option>20</option></select></label>
+        </div>
+        <div id="detail" class="detail" hidden>
+          <canvas id="crop" width="224" height="224" aria-label="Recorte ampliado da região selecionada"></canvas>
+          <div><p id="region-name"></p><strong id="score"></strong><span>Escore de anormalidade</span></div>
+        </div>
+        <p id="queue-empty" class="queue-empty">As regiões aparecerão em ordem de prioridade.</p>
+        <ol id="queue" class="queue"></ol>
+      </aside>
+    </div>
+    <footer><span>YOLO11s · ConvNeXt-Tiny</span><span>Protótipo acadêmico de apoio à revisão. A decisão é do especialista.</span></footer>
+  </main>
+</body>
+</html>
