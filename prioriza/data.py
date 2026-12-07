@@ -25,8 +25,13 @@ def load_manifest(root):
 def annotations(root):
     points = defaultdict(list)
     for row in read_csv(root / "annotations.csv"):
+        label = row["bethesda_system"].strip()
+        if label == "Negative for intraepithelial lesion":
+            label = "NILM"
+        if label not in {"NILM", "ASC-US", "ASC-H", "LSIL", "HSIL", "SCC"}:
+            raise ValueError(f"Categoria Bethesda desconhecida: {label}")
         points[int(row["image_id"])].append((
-            float(row["nucleus_x"]) - 1, float(row["nucleus_y"]) - 1, row["bethesda_system"]
+            float(row["nucleus_x"]) - 1, float(row["nucleus_y"]) - 1, label
         ))
     return points
 

@@ -41,7 +41,8 @@ def predictions(cells, width, height):
     }
 
 
-def counts(fields, method, rule, field_fraction, region_budget):
+def counts(fields, method, rule, field_fraction, region_budget, region_method=None):
+    region_method = region_method or method
     active = [f for f in fields if f["predictions"][method]]
     ordered = sorted(active, key=lambda f: (-f["predictions"][method][0][2], f["field"]))
     quota = ceil(len(fields) * field_fraction)
@@ -51,7 +52,7 @@ def counts(fields, method, rule, field_fraction, region_budget):
     positive_selected = recovered_fields = recovered_regions = shown_regions = 0
     for field in selected:
         expected = {tuple(item) for item in field["reference"][rule]}
-        shown = {tuple(item[:2]) for item in field["predictions"][method][:region_budget]}
+        shown = {tuple(item[:2]) for item in field["predictions"][region_method][:region_budget]}
         hits = len(expected & shown)
         positive_selected += bool(expected)
         recovered_fields += bool(hits)
