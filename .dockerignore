@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!requirements.txt
+!prioriza
+!prioriza/**
+prioriza/**/__pycache__

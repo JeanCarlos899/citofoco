@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CitoFoco · Estação de revisão</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="brand"><span class="mark" aria-hidden="true">◉</span> Cito<span>Foco</span></div>
+    <span class="subbrand"><a href="/">← Revisão celular</a></span>
+    <span class="local">● Dados locais</span>
+  </header>
+  <main class="layout">
+    <aside class="library">
+      <details id="library-menu"><summary>Biblioteca de lâminas</summary><div class="rail-head"><h2>Lâminas</h2><button id="new-slide" class="primary" type="button">＋ Nova</button></div>
+      <nav id="slides" aria-label="Lâminas disponíveis"></nav></details>
+      <div id="slide-fields" hidden>
+        <div class="rail-head"><h2>Campos</h2><button id="add-images" type="button">＋ Fotos</button></div>
+        <input id="images" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+        <div class="field-tools">
+          <label for="field-order">Ordenar campos</label>
+          <select id="field-order"><option value="original">Ordem de entrada</option><option value="priority">Prioridade da IA</option></select>
+          <button id="analyze-slide" type="button">Analisar campos da lâmina</button>
+        </div>
+        <nav id="fields" aria-label="Campos da lâmina"></nav>
+      </div>
+    </aside>
+    <section class="workspace">
+      <div class="case-head">
+        <div><h1 id="case-title">Revisão por lâmina</h1><p id="case-meta">Abra uma lâmina ou crie uma para agrupar seus campos.</p></div>
+        <a id="export" class="button" hidden>Exportar revisão ↓</a>
+      </div>
+      <div id="viewer" class="viewer" hidden>
+        <div class="toolbar">
+          <div class="tools">
+            <button id="prev-field" title="Campo anterior" aria-label="Campo anterior">←</button>
+            <button id="next-field" title="Próximo campo" aria-label="Próximo campo">→</button>
+            <span id="field-position"></span>
+          </div>
+          <div class="tools">
+            <button id="zoom-out" aria-label="Reduzir zoom">−</button>
+            <button id="zoom-fit" aria-label="Ajustar imagem ao painel">Ajustar</button>
+            <button id="zoom-in" aria-label="Aumentar zoom">＋</button>
+          </div>
+        </div>
+        <div class="toolbar overlays">
+          <label><input id="show-regions" type="checkbox"> Regiões</label>
+          <label><input id="show-cells" type="checkbox" checked> Células</label>
+          <button id="draw" type="button">＋ Região</button>
+          <button id="analyze" class="primary" type="button">Analisar campo</button>
+        </div>
+        <p id="draw-hint" class="hint" hidden></p>
+        <div id="viewport" class="viewport">
+          <div id="frame">
+            <img id="image" alt="Campo microscópico" draggable="false">
+            <div id="overlay" aria-label="Marcações do campo"></div>
+          </div>
+        </div>
+        <div class="viewer-foot"><span id="field-size"></span><span id="analysis-count"></span></div>
+      </div>
+      <div id="empty" class="empty"><strong>Selecione uma lâmina para começar</strong><p>Cada lâmina reúne os campos e as decisões da revisão.</p></div>
+      <p id="message" role="status" aria-live="polite"></p>
+    </section>
+    <aside id="inspector" class="inspector" hidden>
+      <section id="cell-lens">
+        <h2>Inspeção celular</h2>
+        <p id="lens-hint">Selecione um ponto no campo para inspecionar a célula.</p>
+        <div id="lens-detail" hidden>
+          <div class="rail-head"><strong id="lens-title"></strong><button id="clear-cell" type="button" aria-label="Fechar seleção celular">×</button></div>
+          <canvas id="lens-crop" width="224" height="224" aria-label="Recorte enviado ao classificador"></canvas>
+          <p>Recorte do classificador · 224 × 224 px</p>
+          <div class="lens-score">Escore de anormalidade <strong id="lens-score"></strong></div>
+        </div>
+      </section>
+      <details id="review-tools"><summary>Revisar região, campo ou lâmina</summary>
+      <div class="tabs" role="group" aria-label="Nível de revisão">
+        <button data-mode="region" aria-pressed="true">Regiões</button>
+        <button data-mode="field" aria-pressed="false">Campo</button>
+        <button data-mode="slide" aria-pressed="false">Lâmina</button>
+      </div>
+      <section id="regions-panel">
+        <div class="rail-head"><h2>Fila de regiões</h2><div class="tools">
+          <button id="prev-region" aria-label="Região anterior">↑</button>
+          <button id="next-region" aria-label="Próxima região">↓</button>
+        </div></div>
+        <div id="region-list" class="region-list"></div>
+        <section id="region-detail" hidden>
+          <canvas id="crop" width="280" height="180" aria-label="Ampliação da região"></canvas>
+          <div class="region-actions">
+            <button id="redraw" type="button">Redesenhar</button>
+            <button id="remove" type="button">Remover</button>
+          </div>
+          <div id="region-review-slot"></div>
+          <h3>Células nesta região</h3><p id="region-score" class="context"></p>
+          <div id="region-cells" class="cell-list"></div>
+        </section>
+      </section>
+      <div id="general-review-slot"></div>
+      <form id="review-form" hidden>
+        <h2 id="review-title">Classificação do especialista</h2>
+        <label id="region-title-label">Nome da região <input id="region-title" maxlength="80"></label>
+        <label>Classificação
+          <select id="status">
+            <option value="pendente">Pendente</option><option value="normal">Normal</option>
+            <option value="anormal">Anormal</option><option value="inconclusivo">Inconclusivo</option>
+          </select>
+        </label>
+        <div id="slide-report" hidden>
+          <label>Adequação da amostra
+            <select id="adequacy"><option value="">Sem registro</option><option>Satisfatória</option><option>Insatisfatória</option></select>
+          </label>
+          <label>Categoria Bethesda
+            <select id="bethesda"><option value="">Sem registro</option><option>NILM</option><option>ASC-US</option><option>ASC-H</option><option>LSIL</option><option>HSIL</option><option>SCC</option><option>AGC</option><option>AIS</option><option>Outro</option></select>
+          </label>
+        </div>
+        <label>Observações <textarea id="notes" maxlength="4000" rows="4"></textarea></label>
+        <button class="primary">Salvar revisão</button>
+      </form>
+      <p class="context">Protótipo acadêmico. Os escores são estimativas por célula e a conclusão registrada é do especialista.</p></details>
+    </aside>
+  </main>
+  <dialog id="create-dialog"><form id="create-form">
+    <h2>Nova lâmina</h2>
+    <label>Identificador <input id="slide-name" required maxlength="100" autofocus placeholder="Ex. Lâmina 014"></label>
+    <div class="dialog-actions"><button id="cancel-create" type="button">Cancelar</button><button class="primary">Criar lâmina</button></div>
+  </form></dialog>
+</body>
+</html>

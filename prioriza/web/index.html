@@ -1,0 +1,57 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CitoFoco · Revisão celular</title><link rel="stylesheet" href="/static/station.css"><link rel="stylesheet" href="/static/ui/theme.css"><script type="module">import "/static/ui/components.mjs"; import "/static/station.js";</script></head><body>
+<header class="masthead">
+  <a class="brand" href="/" id="home">Cito<span>Foco</span></a>
+  <nav id="breadcrumb" hidden aria-label="Localização">
+    <button id="show-library" type="button">Biblioteca</button><span aria-hidden="true">/</span><button id="show-fields" type="button"><strong id="slide-name"></strong></button>
+  </nav>
+  <div class="header-actions" id="review-actions" hidden>
+    <span id="header-finding"></span>
+    <button id="add-fields">Adicionar campos</button>
+    <button id="archive">Achados da lâmina</button>
+    <input type="file" id="more-files" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  </div>
+</header>
+<section id="library" class="library">
+  <div class="library-heading"><div><h1>Biblioteca de lâminas</h1><p>Selecione uma lâmina para revisar seus campos e achados.</p></div>
+    <button id="new-slide" class="primary">＋ Nova lâmina</button></div>
+  <div id="library-grid"></div>
+  <div id="library-pages" class="line" hidden><button id="library-prev">Anterior</button><span id="library-count"></span><button id="library-next">Próxima</button></div>
+  <p id="library-status" role="status"></p>
+</section>
+<section id="field-list" class="library" hidden>
+  <div class="library-heading"><div><h1 id="field-list-title"></h1><p id="field-list-summary"></p></div>
+  <div class="slide-tools"><label for="field-sort">Ordenar por</label><select id="field-sort"><option value="priority">Maior escore celular</option><option value="flagged">Mais células sinalizadas</option></select><button id="review-notes">Observações</button></div></div>
+  <div id="field-rows"></div>
+  <div class="line" id="field-pagination"><button id="fields-back">Anterior</button><span id="fields-page"></span><button id="fields-forward">Próxima</button></div>
+  <p id="field-list-status" role="status"></p>
+</section>
+<main id="workspace" hidden><section class="viewer">
+<nav class="review-toolbar" aria-label="Ferramentas de revisão">
+  <div class="tool-group"><button id="prev" aria-label="Campo anterior">←</button><select id="fields" aria-label="Campos por prioridade"></select><button id="next" aria-label="Próximo campo">→</button></div>
+  <div class="tool-group"><select id="regions" aria-label="Regiões por prioridade"></select><button id="add">＋ Ponto</button><button id="context-note" type="button" aria-label="Nota do campo" title="Nota do campo"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9z"/><path d="M13 3v7h7M8 14h8m-8 3h5"/></svg></button></div>
+  <div class="tool-group review-progress"><button id="analyze">Analisar campo</button><button id="finish">Finalizar campo</button><button id="next-open" class="primary" hidden>Próximo em aberto →</button></div>
+</nav>
+<div id="stage"><div id="analyzing" role="status" hidden><i></i> Analisando campo…</div><div id="frame"><img id="image" alt="Campo citológico" draggable="false"><div id="overlay"></div></div></div>
+<footer><span class="legend">● Escore de anormalidade acima de 50%</span><span id="status" role="status"></span></footer></section>
+<aside><h2 id="cell-title">Inspeção celular</h2><p id="hint">Selecione uma célula no campo.</p><section id="inspect" hidden>
+<canvas width="224" height="224" id="crop"></canvas><div class="line"><span id="score"></span><select id="box" aria-label="Enquadramento"><option value="fixed">Guia 144 px</option><option value="model">Caixa YOLO</option></select></div>
+<h3>Classe da célula</h3><div id="classes"></div><div class="line"><button id="note">Anotar</button><button id="move-point" type="button">↕ Mover ponto</button></div>
+</section><p id="field-evidence"></p><div id="summary"></div><section id="side-notes" aria-label="Notas da revisão" hidden></section></aside></main>
+<dialog id="collection" aria-labelledby="collection-title"><div class="dialog-heading"><div><span class="eyebrow">Revisão da lâmina</span><h2 id="collection-title">Achados classificados</h2></div><button class="dialog-close" data-close aria-label="Fechar">×</button></div><p id="slide-summary"></p><select id="filter" aria-label="Filtrar por classe"></select><div id="records"></div><div class="line"><button id="back">←</button><span id="page"></span><button id="forward">→</button></div></dialog>
+<dialog id="notes" aria-labelledby="note-title">
+  <div class="dialog-heading"><div><span class="eyebrow">Caderno de revisão</span><h2 id="note-title">Observação</h2></div><button type="button" class="dialog-close" data-close aria-label="Fechar">×</button></div><textarea id="text" rows="4" maxlength="4000" aria-labelledby="note-title"></textarea><p id="note-error" role="alert"></p><div class="line"><button data-close>Cancelar</button><button id="save-note" class="primary">Salvar nota</button></div></dialog>
+<dialog id="observations" aria-labelledby="observations-title"><div class="dialog-heading"><div><span class="eyebrow">Caderno de revisão</span><h2 id="observations-title">Observações da lâmina</h2></div><button class="dialog-close" data-close aria-label="Fechar">×</button></div>
+  <div id="observation-entries"></div>
+  <div class="line"><button id="obs-back">Anterior</button><span id="obs-page"></span><button id="obs-forward">Próxima</button></div>
+</dialog>
+<dialog id="create-slide" aria-labelledby="create-title">
+  <form id="create-form">
+    <div class="dialog-heading"><div><span class="eyebrow">Biblioteca</span><h2 id="create-title">Nova lâmina</h2></div><button type="button" class="dialog-close" data-close aria-label="Fechar">×</button></div>
+    <label for="new-title">Identificador</label><input id="new-title" name="title" required maxlength="100" placeholder="Ex. Lâmina 014">
+    <label for="new-images">Fotos dos campos · opcional</label><input id="new-images" name="images" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+    <p>Até 24 imagens por envio.</p>
+    <div class="line"><button type="button" data-close>Cancelar</button><button class="primary" type="submit">Criar lâmina</button></div>
+    <p id="create-error" role="alert"></p>
+  </form>
+</dialog>
+</body></html>

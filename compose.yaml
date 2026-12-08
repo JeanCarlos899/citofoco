@@ -1,0 +1,29 @@
+name: citofoco
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - ./local/weights:/data/weights:ro
+      - ./local/exemplos:/data/exemplos:ro
+      - ./local/docker-state:/state
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8765/api/slides', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+  web:
+    build: ./citofoco-next
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CITOFOCO_WEB_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/slides').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
