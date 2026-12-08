@@ -1,0 +1,165 @@
+\documentclass[12pt]{article}
+\usepackage{sbc-template}
+\usepackage{graphicx,url,booktabs,amsmath}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{microtype,placeins,float}
+\urlstyle{same}
+\setlength{\emergencystretch}{4em}
+\title{Priorização de Campos Citológicos por Detecção Celular e Classificação de Anormalidades}
+\author{Jean Carlos Rodrigues Sousa\inst{1}, Karielly de Carvalho\inst{1}}
+\address{Universidade Federal do Piauí (UFPI) -- Campus Senador Helvídio Nunes de Barros\\
+Picos -- PI -- Brasil
+\email{\{jean.rodrigues,karielly.carvalho\}@ufpi.edu.br}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A retrained YOLO11s detector and the original ConvNeXt-Tiny classifier prioritize cervical cytology fields and sectors. On 80 held-out CRIC fields, point AP at a 20-pixel tolerance rose from 76.50\% to 84.86\%. On 96 positive RIVA groups, the mean rank of the first positive field was 1.43 with the retrained detector, 1.47 with the original detector, and 1.97 under random ordering. On the same 519 positive fields, the corresponding sector ranks were 1.54 and 1.63 for the two detectors. Both paired intervals for the detector comparison included zero.
+\end{abstract}
+\begin{resumo}
+O YOLO11s retreinado e o ConvNeXt-Tiny original priorizam campos e setores citológicos. Em 80 campos retidos da CRIC, a AP pontual com tolerância de 20 pixels passou de 76,50\% para 84,86\%. Na RIVA, em 96 grupos positivos, a posição média do primeiro campo positivo foi 1,43 com o detector retreinado, 1,47 com o original e 1,97 por sorteio. Nos mesmos 519 campos positivos, as posições médias do primeiro setor anotado foram 1,54 e 1,63 para os dois detectores. Os intervalos pareados entre detectores incluíram zero.
+\end{resumo}
+
+\section{Introdução}
+Um especialista que recebe várias fotomicrografias da mesma lâmina precisa decidir em que ordem inspecioná-las. A seleção de campos para leitura humana tem precedente em sistemas de citologia assistida como o ThinPrep Imaging System \cite{fda2003thinprep}. O método atua após a aquisição das imagens. Dado um conjunto de campos já fotografados, a ferramenta atribui uma prioridade a cada imagem e mantém o conjunto completo disponível para revisão.
+
+A avaliação responde a duas perguntas. Entre os campos disponíveis, qual ordem antecipa o primeiro com anormalidade anotada? Dentro de um mesmo campo positivo, qual ordem antecipa o primeiro setor anotado? O desfecho principal trata da primeira pergunta, com uma observação por grupo. A análise complementar compara os setores nos mesmos campos.
+
+O método integra um detector celular treinado por pseudo-caixas e um classificador binário de recortes \cite{sousa2026eniac,carvalho2026triagem}. Compara-se a versão retreinada do detector à original com o mesmo classificador congelado. Uma estação de revisão permite inspecionar as células que determinaram a prioridade de um campo.
+
+\section{Trabalhos relacionados}
+A RIVA reúne fotomicrografias de áreas selecionadas para documentação diagnóstica \cite{perez2025}. Sobre esse conjunto, é possível avaliar a ordem de apresentação dos campos.
+
+O DeepPap classifica recortes centrados no núcleo \cite{zhang2017deeppap}. Nambu et al. combinam a detecção de candidatos e a classificação de atipias \cite{nambu2022}. Trabalhos em lâminas inteiras avaliam a recuperação inicial de células suspeitas ou disponibilizam um conjunto de detecções aos especialistas \cite{cheng2021wsi,wang2024}. A unidade de avaliação deste estudo é o campo que o especialista abre. Avalia-se separadamente se a fila antecipa um campo positivo e se a sugestão espacial indica um setor anotado.
+
+\section{Materiais e métodos}
+\subsection{Bases e referência de avaliação}
+A CRIC Cervix contém 400 fotomicrografias de esfregaços convencionais e 11.534 registros de centros nucleares classificados \cite{rezende2021}. Para o detector, todas as categorias formam uma classe de células candidatas. Para o classificador, NILM constitui a classe de referência e ASC-US, ASC-H, LSIL, HSIL e SCC compõem a classe anormal. O detector original e o retreinado usam a primeira partição do estudo de detecção. O classificador mantém os pesos originais da primeira partição do ConvNeXt-Tiny de Carvalho, Miranda e Silva \cite{carvalho2026triagem}. As divisões da CRIC são por imagem. Os arquivos de desenvolvimento utilizados carecem de identificadores de lâmina.
+
+A avaliação externa usa os 959 campos da RIVA, com resolução de $1024\times1024$ pixels, adquiridos em áreas selecionadas para documentação diagnóstica \cite{perez2025,riva2025deposit}. Campos com a mesma chave antes do último sublinhado no nome do arquivo formam um grupo. O depósito fornece 111 chaves distintas, enquanto a publicação descreve 115 lâminas. O termo \emph{grupo} designa a unidade recuperada do depósito. Os identificadores servem ao agrupamento e ao desempate dentro de um grupo.
+
+Em 573 campos há uma leitura disponível e em 386 há quatro. Uma grade de nove setores de igual área permite comparar as marcações pontuais dos leitores. Nos campos com uma leitura, um setor é positivo se contém ao menos uma célula anotada em uma das cinco classes anormais. Nos campos com quatro leituras, pelo menos dois leitores devem registrar uma célula anormal no mesmo setor. Basta um setor positivo para o campo ser positivo. Basta um campo positivo para incluir o grupo na avaliação da primeira posição. Dos 111 grupos do depósito, 96 continham pelo menos um campo positivo. A posição é definida sobre os campos disponíveis de cada grupo.
+
+\subsection{Dos centros celulares à ordem dos campos}
+O YOLO11s Detect \cite{jocher2024,sousa2026eniac} propõe caixas de células. O centro virtual de cada caixa prevista define o centro do recorte. O retreino parte de pesos pré-treinados do YOLO11s e usa as mesmas pseudo-caixas quadradas de 144 pixels, centradas nas anotações nucleares. A divisão da CRIC tem 280 campos de treino, 40 de validação e 80 de teste. O retreino usa AdamW, entrada de 832 pixels e até 100 épocas. A AP pontual da validação selecionou o checkpoint da época 80. O limiar de 0,486 foi selecionado pelo F1 de validação. A inferência mantém até 300 propostas e supressão de caixas por IoU de 0,70.
+
+Na comparação pontual, os centros previstos são associados um a um aos centros anotados, na ordem de confiança, com tolerância de 20 pixels na imagem original. Uma previsão adicional dentro da tolerância de um centro já associado conta como duplicata. Cada detector recebe um limiar próprio escolhido por F1 na validação desse teste. Na RIVA, a cascata original serve como referência operacional com seu limiar de 0,35. A troca avaliada inclui os pesos retreinados e o limiar correspondente.
+
+Os dois detectores alimentam o mesmo ConvNeXt-Tiny original \cite{liu2022}. De cada centro é extraído um recorte de $224\times224$ pixels da imagem original, com preenchimento branco nas bordas. A saída \textit{softmax} fornece um escore para a classe anormal.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.94\linewidth]{figuras/fluxo-campos-detect-retreinado}
+\caption{Da célula à fila no grupo LSIL\_11. Os círculos indicam os centros das caixas previstas. O quadrado delimita o recorte com maior escore. À direita, cada campo recebe o máximo dos escores celulares. Imagens adaptadas da RIVA, CC BY 4.0 \cite{riva2025deposit}.}
+\end{figure}
+
+Na estratégia \emph{detector por contagem}, os campos são ordenados pelo número de células detectadas. Como os campos têm dimensões iguais, essa ordenação equivale à densidade de detecções. Na estratégia \emph{detector + classificador}, é o maior escore de anormalidade entre essas mesmas células. Assim, as estratégias diferem apenas no valor usado para ordenar. Campos sem propostas recebem zero. A fila segue a ordem decrescente dos escores, com desempate pelo identificador do arquivo. A estratégia \emph{aleatória} atribui a mesma probabilidade a cada permutação dentro do grupo. Nenhuma das três utiliza os rótulos de referência para ordenar as imagens.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.94\linewidth]{figuras/exemplo-fila-detect-retreinado}
+\caption{Ordenação dos campos do grupo LSIL\_11. O Campo 03, único positivo, passa da posição 2 por contagem à primeira pela cascata. Os contornos amarelos delimitam os setores positivos. Imagens adaptadas da RIVA, CC BY 4.0 \cite{riva2025deposit}.}
+\end{figure}
+
+\subsection{Desfechos e comparações pareadas}
+Em cada grupo positivo, $R$ é a posição do primeiro campo anotado como positivo, a partir de 1. O desfecho principal é sua média nos 96 grupos. Para sorteio uniforme em um grupo com $n$ campos e $m$ positivos, a esperança é $(n+1)/(m+1)$ e a probabilidade de um positivo entre os $k$ primeiros é $1-\binom{n-m}{k}/\binom{n}{k}$. A cobertura acumulada mede a fração de grupos com $R\leq k$.
+
+A análise da localização considera o setor prioritário no primeiro campo positivo encontrado por cada fila. Uma segunda comparação espacial ordena os nove setores dos mesmos 519 campos positivos. A contagem usa o número de centros, e a cascata usa o maior escore de anormalidade por setor. Setores vazios recebem zero, e empates seguem as coordenadas da grade. O sorteio espacial usa permutações uniformes dos nove setores.
+
+Os intervalos de 95\% foram estimados por \textit{bootstrap} percentil pareado, com 10.000 reamostragens de grupos, preservando seus campos. O teste bilateral entre filas determinísticas usa inversão de sinais das diferenças por grupo. Frente ao sorteio, a distribuição exata da soma das posições vem das distribuições dos grupos. A análise da RIVA é exploratória porque a base já foi inspecionada em rodadas anteriores.
+
+\section{Resultados}
+\subsection{Centros celulares na CRIC}
+\begin{table}[htbp]\centering\small
+\caption{Centros das caixas previstos frente aos centros anotados em 80 campos retidos da CRIC. Há 2.307 centros distintos e a tolerância é de 20 pixels.}\label{tab:cric}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Detector & AP pontual & Precisão & Revocação & Duplicatas \\\midrule
+YOLO11s Detect original & 76,50\% & 75,88\% & 67,92\% & 40 \\
+YOLO11s Detect retreinado & 84,86\% & 80,15\% & 81,92\% & 8 \\
+\bottomrule\end{tabular}
+\end{table}
+Na Tabela~\ref{tab:cric}, o retreino elevou a AP pontual em 8,36 pontos percentuais e reduziu as duplicatas de 40 para 8 nos limiares calibrados. A AP anormal do ConvNeXt-Tiny original é de 96,36\% em seus 2.298 recortes retidos, centrados nas anotações.
+
+\subsection{Ordenação dos campos na RIVA}
+A cascata com o detector retreinado antecipou o primeiro campo positivo em 0,54 posição frente ao sorteio (IC de 95\% de 0,30 a 0,79, $p<0{,}001$). O primeiro campo continha evidência anotada em 74 dos 96 grupos, frente a 71 pela contagem. A diferença para a contagem foi de 0,23 posição (IC de 95\% de $-$0,09 a 0,59, $p=0{,}238$).
+
+\begin{table}[htbp]\centering\small
+\caption{Desempenho nos 96 grupos positivos da RIVA. A última coluna verifica o setor prioritário no primeiro campo positivo de cada fila.}\label{tab:riva}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Estratégia & \shortstack{Posição média\\do primeiro positivo} & \shortstack{Positivo no\\primeiro campo} & \shortstack{Setor prioritário\\correto} \\\midrule
+Sorteio (expectativa) & 1,97 & 60,24\% & \textemdash \\
+Detector por contagem & 1,66 & 73,96\% (71/96) & 55,21\% (53/96) \\
+Detector + classificador & 1,43 & 77,08\% (74/96) & 79,17\% (76/96) \\
+\bottomrule\end{tabular}
+\end{table}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.94\linewidth]{figuras/cobertura-campos-detect-retreinado}
+\caption{Fração dos grupos positivos em que pelo menos um campo anotado já foi apresentado. Cada grupo permanece coberto após o primeiro acerto. A ordenação faz maior diferença na abertura da fila.}\label{fig:curva}
+\end{figure}
+
+\subsection{Ordenação dos setores em campos fixos}
+\begin{table}[htbp]\centering\small
+\caption{Ordenação dos setores nos mesmos 519 campos positivos. A cobertura é acumulada.}\label{tab:setores-fixos}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Estratégia & \shortstack{Posição média\\do primeiro setor} & 1 setor & Até 2 & Até 3 \\\midrule
+Sorteio (expectativa) & 3,15 & 31,43\% & 51,44\% & 65,25\% \\
+Detector por contagem & 1,74 & 63,39\% & 81,89\% & 91,14\% \\
+Detector + classificador & 1,54 & 73,03\% & 87,48\% & 92,68\% \\
+\bottomrule\end{tabular}
+\end{table}
+Nos mesmos campos positivos, a cascata antecipou o primeiro setor anotado em 0,19 posição frente à contagem (IC de 95\% de 0,05 a 0,35) e em 1,61 frente ao sorteio (IC de 95\% de 1,44 a 1,78). A primeira sugestão coincidiu com um setor anotado em 73,03\% dos campos. A coincidência é medida na grade e admite células diferentes no mesmo setor.
+
+\section{Discussão}
+A contagem pode priorizar campos com muitas células normais. A cascata usa a anormalidade estimada para priorizar os campos. O ganho observado foi maior frente ao sorteio. Na comparação com a contagem, o intervalo pareado admite pequeno atraso ou antecipação.
+
+A Figura~\ref{fig:app} mostra a biblioteca, a fila de campos e a inspeção celular no CitoFoco. A estação inicia a análise quando uma lâmina é aberta e apresenta o progresso por campo. A biblioteca inicia sem predições nos exemplos da demonstração. Todos os campos permanecem disponíveis.
+
+\begin{figure}[H]\centering
+\setlength{\fboxsep}{0pt}
+\setlength{\fboxrule}{0.25pt}
+\begin{minipage}[t]{.323\linewidth}\centering
+\textbf{\footnotesize (a) Biblioteca}\par\smallskip
+\fbox{\includegraphics[width=.985\linewidth]{figuras/sistema-biblioteca-retreinado.png}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.323\linewidth}\centering
+\textbf{\footnotesize (b) Fila de campos}\par\smallskip
+\fbox{\includegraphics[width=.985\linewidth]{figuras/sistema-campos-retreinado.png}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.323\linewidth}\centering
+\textbf{\footnotesize (c) Revisão no visor}\par\smallskip
+\fbox{\includegraphics[width=.985\linewidth]{figuras/sistema-revisao-retreinado.png}}
+\end{minipage}
+\caption{Fluxo de revisão na estação CitoFoco com exemplos da RIVA \cite{riva2025deposit} e inferência sob demanda. A biblioteca (a) resume o progresso das lâminas. A fila (b) apresenta miniaturas e escores. O visor (c) destaca a célula selecionada e mostra o recorte de $224\times224$ pixels.}\label{fig:app}
+\end{figure}
+
+\FloatBarrier
+A RIVA reúne campos previamente selecionados em regiões diagnósticas \cite{perez2025}. Essa seleção ajuda a interpretar a cobertura inicial de 60,24\% esperada por sorteio. As taxas observadas descrevem os campos disponíveis em cada grupo. A revisão de todas as áreas de uma lâmina e o tempo até a identificação pelo especialista requerem avaliação própria \cite{tejani2024claim}. A grade e a quantidade de leitores afetam a referência espacial, e uma proposta isolada com escore alto pode elevar a prioridade de um campo sem anotação correspondente.
+
+\FloatBarrier
+\newpage
+\subsection{Comparação com o detector original}
+\begin{table}[htbp]\centering\small
+\caption{Troca do detector na RIVA com o mesmo ConvNeXt-Tiny original e recortes de 224 pixels.}\label{tab:troca}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Detector & Campo, posição & Campo em 1º & Setor, posição & Setor em 1º \\\midrule
+YOLO11s Detect original & 1,47 & 75/96 & 1,63 & 367/519 \\
+YOLO11s Detect retreinado & 1,43 & 74/96 & 1,54 & 379/519 \\
+\bottomrule\end{tabular}
+\end{table}
+Os ganhos médios observados foram 0,04 posição para o primeiro campo positivo (IC de 95\% de $-$0,07 a 0,18) e 0,08 para o primeiro setor anotado (IC de 95\% de $-$0,01 a 0,17). Ambos os intervalos incluem zero. O detector retreinado levou o setor de referência à primeira posição em 12 campos adicionais, enquanto a cascata original abriu a fila com um positivo em um grupo a mais. A substituição foi escolhida pelos ganhos observados na localização dos centros na CRIC e pela menor posição média nos dois desfechos da RIVA.
+
+A Figura~\ref{fig:exemplo-setor} ilustra o papel da classificação quando a contagem e o escore dão prioridade a setores diferentes. No campo ASCUS\_3\_4, o setor anotado contém uma das oito detecções. A contagem o coloca em terceiro. Como o recorte dessa proposta recebe o maior escore de anormalidade do campo, a cascata coloca o setor em primeiro. O exemplo ilustra a mudança de prioridade em um campo. As estimativas agregadas incluem também os campos em que a cascata manteve ou atrasou a primeira indicação.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.86\linewidth]{figuras/exemplo-setores-detect-retreinado}
+\caption{Ordenação dos setores no campo ASCUS\_3\_4. O contorno amarelo delimita o setor anotado e os números indicam sua posição na fila. Os círculos brancos mostram os centros previstos. O anel azul indica a proposta com maior escore. Imagem adaptada da RIVA, CC BY 4.0 \cite{riva2025deposit}.}\label{fig:exemplo-setor}
+\end{figure}
+
+\FloatBarrier
+\section{Conclusão}
+O retreino elevou a AP pontual e reduziu as duplicatas na CRIC. Com o detector retreinado, a cascata antecipou a primeira evidência frente ao sorteio entre campos e frente à contagem entre setores. As posições médias foram menores que as da cascata original na RIVA, com diferenças pareadas inconclusivas. Avaliações com especialistas poderão medir o tempo de leitura e o efeito nas decisões.
+
+\clearpage
+\bibliographystyle{sbc}
+\bibliography{referencias}
+\end{document}
+
