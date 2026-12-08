@@ -42,6 +42,8 @@ python -m scripts.avaliar_fila_detectores_pontuais --control local/predicoes-riv
 
 A inferência usa tamanho de entrada 832, confiança do detector de 0,4864398241, NMS com IoU 0,70 e até 300 detecções por campo. O recorte é centrado na caixa e tem preenchimento branco quando ultrapassa a imagem. Use `--device cpu` se necessário.
 
+O cache publicado reproduz os números exatos do artigo. Uma nova execução local na RTX 3060 com os checkpoints acima retornou posições médias de 1,4375 para campos e 1,5453 para setores, frente a 1,4271 e 1,5414 a partir do cache. O acerto no primeiro campo permaneceu em 74 de 96 grupos. Veja o [resultado da reinferência](../artigo/dados/resultados-riva-reinferidos.json).
+
 ## Treinamento e avaliação na CRIC
 
 O [manifesto de detecção](../artigo/dados/particao-cric-detector.json) contém os 400 campos da CRIC com o nome da imagem, a partição e os centros de referência. Extraia as imagens originais para `local/cric/images` e use uma GPU CUDA. O parâmetro `--init` permite reproduzir uma inicialização quando o arquivo correspondente estiver disponível.
