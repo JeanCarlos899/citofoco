@@ -79,10 +79,12 @@ YOLO11s Detect retreinado & 84,86\% & 80,15\% & 81,92\% & 8 \\
 \end{table}
 Na Tabela~\ref{tab:cric}, o retreino elevou a AP pontual em 8,36 pontos percentuais e reduziu as duplicatas de 40 para 8 nos limiares calibrados. A AP anormal do ConvNeXt-Tiny original é de 96,36\% em seus 2.298 recortes retidos, centrados nas anotações.
 
+\FloatBarrier
+\newpage
 \subsection{Ordenação dos campos na RIVA}
 A cascata com o detector retreinado antecipou o primeiro campo positivo em 0,54 posição frente ao sorteio (IC de 95\% de 0,30 a 0,79, $p<0{,}001$). O primeiro campo continha evidência anotada em 74 dos 96 grupos, frente a 71 pela contagem. A diferença para a contagem foi de 0,23 posição (IC de 95\% de $-$0,09 a 0,59, $p=0{,}238$).
 
-\begin{table}[htbp]\centering\small
+\begin{table}[H]\centering\small
 \caption{Desempenho nos 96 grupos positivos da RIVA. A última coluna verifica o setor prioritário no primeiro campo positivo de cada fila.}\label{tab:riva}
 \begin{tabular}{@{}lrrr@{}}\toprule
 Estratégia & \shortstack{Posição média\\do primeiro positivo} & \shortstack{Positivo no\\primeiro campo} & \shortstack{Setor prioritário\\correto} \\\midrule
@@ -91,13 +93,13 @@ Detector por contagem & 1,66 & 73,96\% (71/96) & 55,21\% (53/96) \\
 Detector + classificador & 1,43 & 77,08\% (74/96) & 79,17\% (76/96) \\
 \bottomrule\end{tabular}
 \end{table}
-\begin{figure}[htbp]\centering
-\includegraphics[width=.94\linewidth]{figuras/cobertura-campos-detect-retreinado}
+\begin{figure}[H]\centering
+\includegraphics[width=.88\linewidth]{figuras/cobertura-campos-detect-retreinado}
 \caption{Fração dos grupos positivos em que pelo menos um campo anotado já foi apresentado. Cada grupo permanece coberto após o primeiro acerto. A ordenação faz maior diferença na abertura da fila.}\label{fig:curva}
 \end{figure}
 
 \subsection{Ordenação dos setores em campos fixos}
-\begin{table}[htbp]\centering\small
+\begin{table}[H]\centering\small
 \caption{Ordenação dos setores nos mesmos 519 campos positivos. A cobertura é acumulada.}\label{tab:setores-fixos}
 \begin{tabular}{@{}lrrrr@{}}\toprule
 Estratégia & \shortstack{Posição média\\do primeiro setor} & 1 setor & Até 2 & Até 3 \\\midrule
@@ -108,6 +110,7 @@ Detector + classificador & 1,54 & 73,03\% & 87,48\% & 92,68\% \\
 \end{table}
 Nos mesmos campos positivos, a cascata antecipou o primeiro setor anotado em 0,19 posição frente à contagem (IC de 95\% de 0,05 a 0,35) e em 1,61 frente ao sorteio (IC de 95\% de 1,44 a 1,78). A primeira sugestão coincidiu com um setor anotado em 73,03\% dos campos. A coincidência é medida na grade e admite células diferentes no mesmo setor.
 
+\newpage
 \section{Discussão}
 A contagem pode priorizar campos com muitas células normais. A cascata usa a anormalidade estimada para priorizar os campos. O ganho observado foi maior frente ao sorteio. Na comparação com a contagem, o intervalo pareado admite pequeno atraso ou antecipação.
 
