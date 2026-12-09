@@ -140,7 +140,11 @@ A RIVA reúne campos previamente selecionados em regiões diagnósticas \cite{pe
 \FloatBarrier
 \newpage
 \subsection{Comparação com o detector original}
-\begin{table}[htbp]\centering\small
+A Tabela~\ref{tab:troca} compara os dois detectores com o mesmo classificador.
+
+\begingroup
+\setlength{\intextsep}{4pt}
+\begin{table}[H]\centering\small
 \caption{Troca do detector na RIVA com o mesmo ConvNeXt-Tiny original e recortes de 224 pixels.}\label{tab:troca}
 \begin{tabular}{@{}lrrrr@{}}\toprule
 Detector & Campo, posição & Campo em 1º & Setor, posição & Setor em 1º \\\midrule
@@ -153,9 +157,10 @@ Os ganhos médios observados foram 0,04 posição para o primeiro campo positivo
 A Figura~\ref{fig:exemplo-setor} ilustra o papel da classificação quando a contagem e o escore dão prioridade a setores diferentes. No campo ASCUS\_3\_4, o setor anotado contém uma das oito detecções. A contagem o coloca em terceiro. Como o recorte dessa proposta recebe o maior escore de anormalidade do campo, a cascata coloca o setor em primeiro. O exemplo ilustra a mudança de prioridade em um campo. As estimativas agregadas incluem também os campos em que a cascata manteve ou atrasou a primeira indicação.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.86\linewidth]{figuras/exemplo-setores-detect-retreinado}
+\includegraphics[width=.80\linewidth]{figuras/exemplo-setores-detect-retreinado}
 \caption{Ordenação dos setores no campo ASCUS\_3\_4. O contorno amarelo delimita o setor anotado e os números indicam sua posição na fila. Os círculos brancos mostram os centros previstos. O anel azul indica a proposta com maior escore. Imagem adaptada da RIVA, CC BY 4.0 \cite{riva2025deposit}.}\label{fig:exemplo-setor}
 \end{figure}
+\endgroup
 
 \FloatBarrier
 \section{Conclusão}
