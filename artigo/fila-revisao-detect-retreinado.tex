@@ -140,7 +140,7 @@ A RIVA reúne campos previamente selecionados em regiões diagnósticas \cite{pe
 \FloatBarrier
 \newpage
 \subsection{Comparação com o detector original}
-A Tabela~\ref{tab:troca} compara os dois detectores com o mesmo classificador.
+Na comparação com o detector original (Tabela~\ref{tab:troca}), os ganhos médios foram de 0,04 posição para o primeiro campo positivo (IC de 95\% de $-$0,07 a 0,18) e 0,08 para o primeiro setor anotado (IC de 95\% de $-$0,01 a 0,17). Ambos os intervalos incluem zero. O detector retreinado levou o setor de referência à primeira posição em 12 campos adicionais, enquanto a cascata original abriu a fila com um positivo em um grupo a mais. A substituição foi escolhida pelos ganhos observados na localização dos centros na CRIC e pela menor posição média nos dois desfechos da RIVA.
 
 \begingroup
 \setlength{\intextsep}{4pt}
@@ -152,8 +152,6 @@ YOLO11s Detect original & 1,47 & 75/96 & 1,63 & 367/519 \\
 YOLO11s Detect retreinado & 1,43 & 74/96 & 1,54 & 379/519 \\
 \bottomrule\end{tabular}
 \end{table}
-Os ganhos médios observados foram 0,04 posição para o primeiro campo positivo (IC de 95\% de $-$0,07 a 0,18) e 0,08 para o primeiro setor anotado (IC de 95\% de $-$0,01 a 0,17). Ambos os intervalos incluem zero. O detector retreinado levou o setor de referência à primeira posição em 12 campos adicionais, enquanto a cascata original abriu a fila com um positivo em um grupo a mais. A substituição foi escolhida pelos ganhos observados na localização dos centros na CRIC e pela menor posição média nos dois desfechos da RIVA.
-
 A Figura~\ref{fig:exemplo-setor} ilustra o papel da classificação quando a contagem e o escore dão prioridade a setores diferentes. No campo ASCUS\_3\_4, o setor anotado contém uma das oito detecções. A contagem o coloca em terceiro. Como o recorte dessa proposta recebe o maior escore de anormalidade do campo, a cascata coloca o setor em primeiro. O exemplo ilustra a mudança de prioridade em um campo. As estimativas agregadas incluem também os campos em que a cascata manteve ou atrasou a primeira indicação.
 
 \begin{figure}[H]\centering
