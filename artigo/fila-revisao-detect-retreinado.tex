@@ -138,7 +138,6 @@ A Figura~\ref{fig:app} mostra a biblioteca, a fila de campos e a inspeção celu
 A RIVA reúne campos previamente selecionados em regiões diagnósticas \cite{perez2025}. Essa seleção ajuda a interpretar a cobertura inicial de 60,24\% esperada por sorteio. As taxas observadas descrevem os campos disponíveis em cada grupo. A revisão de todas as áreas de uma lâmina e o tempo até a identificação pelo especialista requerem avaliação própria \cite{tejani2024claim}. A grade e a quantidade de leitores afetam a referência espacial, e uma proposta isolada com escore alto pode elevar a prioridade de um campo sem anotação correspondente.
 
 \FloatBarrier
-\newpage
 \subsection{Comparação com o detector original}
 Na comparação com o detector original (Tabela~\ref{tab:troca}), os ganhos médios foram de 0,04 posição para o primeiro campo positivo (IC de 95\% de $-$0,07 a 0,18) e 0,08 para o primeiro setor anotado (IC de 95\% de $-$0,01 a 0,17). Ambos os intervalos incluem zero. O detector retreinado levou o setor de referência à primeira posição em 12 campos adicionais, enquanto a cascata original abriu a fila com um positivo em um grupo a mais. A substituição foi escolhida pelos ganhos observados na localização dos centros na CRIC e pela menor posição média nos dois desfechos da RIVA.
 
@@ -152,10 +151,11 @@ YOLO11s Detect original & 1,47 & 75/96 & 1,63 & 367/519 \\
 YOLO11s Detect retreinado & 1,43 & 74/96 & 1,54 & 379/519 \\
 \bottomrule\end{tabular}
 \end{table}
+\newpage
 A Figura~\ref{fig:exemplo-setor} ilustra o papel da classificação quando a contagem e o escore dão prioridade a setores diferentes. No campo ASCUS\_3\_4, o setor anotado contém uma das oito detecções. A contagem o coloca em terceiro. Como o recorte dessa proposta recebe o maior escore de anormalidade do campo, a cascata coloca o setor em primeiro. O exemplo ilustra a mudança de prioridade em um campo. As estimativas agregadas incluem também os campos em que a cascata manteve ou atrasou a primeira indicação.
 
 \begin{figure}[H]\centering
-\includegraphics[width=.80\linewidth]{figuras/exemplo-setores-detect-retreinado}
+\includegraphics[width=.94\linewidth]{figuras/exemplo-setores-detect-retreinado}
 \caption{Ordenação dos setores no campo ASCUS\_3\_4. O contorno amarelo delimita o setor anotado e os números indicam sua posição na fila. Os círculos brancos mostram os centros previstos. O anel azul indica a proposta com maior escore. Imagem adaptada da RIVA, CC BY 4.0 \cite{riva2025deposit}.}\label{fig:exemplo-setor}
 \end{figure}
 \endgroup
